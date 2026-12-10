@@ -1,25 +1,11 @@
-name: Call Reusable Deploy Workflow
+name: Reusable Deploy Workflow
 
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
-      environment:
-        description: 'Deployment environment'
-        required: true
-        type: string
-        choices:
-          - staging
-          - production
-
+      environment: { required: true, type: string }
 jobs:
-  staging:
-    uses: ./.github/workflows/reusable-deploy.yaml
-    with:
-      environment: staging
-  prod:
-    if: ${{ github.event.inputs.environment == 'production' }}
-    needs: staging
-    uses: ./.github/workflows/reusable-deploy.yaml
-    with:
-      environment: production
-    secrets: inherit
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploying to ${{ inputs.environment }}"
